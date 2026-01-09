@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academy Monthly Planner</title>
+    <style>
+        :root {
+            --border-color: #ddd;
+            --header-bg: #f8f9fa;
+            --today-bg: #fff9c4;
+            --weapons-color: #e74c3c;
+            --leadership-color: #3498db;
+            --xma-color: #9b59b6;
+            --tournament-color: #f1c40f;
+            --graduation-color: #2ecc71;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            padding: 20px; 
+            background-color: #f4f7f6; 
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .top-header { 
+            max-width: 1200px; 
+            margin: 0 auto 20px auto; 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+        }
+        
+        .header-card { 
+            background: white; 
+            border: 2px solid #333; 
+            border-radius: 12px; 
+            padding: 15px; 
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .header-card h2 { 
+            margin: 0 0 5px 0; 
+            text-transform: uppercase; 
+            font-size: 0.9rem; 
+            color: #777; 
+            letter-spacing: 2px; 
+        }
+        
+        .calendar-container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: white; 
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        
+        .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+
+        .day-label { 
+            background: var(--header-bg); 
+            text-align: center; 
+            font-weight: bold; 
+            padding: 12px; 
+            border-bottom: 2px solid var(--border-color); 
+            border-right: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+        
+        .day-cell { 
+            min-height: 110px; 
+            padding: 8px; 
+            border-right: 1px solid var(--border-color); 
+            border-bottom: 1px solid var(--border-color); 
+            background: #fff;
+        }
+
+        .day-cell:nth-child(7n) { border-right: none; }
+        .day-label:last-child { border-right: none; }
+        
+        .today { background-color: var(--today-bg) !important; }
+        .empty { background-color: #fafafa; }
+
+        .date-number { font-size: 0.85em; font-weight: bold; color: #bbb; display: block; margin-bottom: 5px; }
+
+        .cat-edit { 
+            outline: none; 
+            font-size: 0.85em; 
+            white-space: pre-wrap; 
+            min-height: 20px; 
+            word-wrap: break-word;
+        }
+
+        .dashboard { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 12px; 
+            max-width: 1200px; 
+            margin: 25px auto; 
+        }
+
+        .category-box { 
+            background: white; 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            padding: 12px; 
+            border-top: 6px solid;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .weapons { border-top-color: var(--weapons-color); } 
+        .leadership { border-top-color: var(--leadership-color); } 
+        .xma { border-top-color: var(--xma-color); } 
+        .tournaments { border-top-color: var(--tournament-color); } 
+        .graduations { border-top-color: var(--graduation-color); }
+
+        .category-title { font-weight: bold; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 8px; color: #555; }
+
+        .notes-footer {
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .controls { max-width: 1200px; margin: 20px auto; display: flex; justify-content: flex-end; gap: 10px; }
+        
+        button { 
+            padding: 10px 25px; 
+            border-radius: 6px; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: opacity 0.2s;
+        }
+
+        .btn-print { background: #28a745; color: white; }
+        .btn-clear { background: #e74c3c; color: white; }
+        button:hover { opacity: 0.9; }
+
+        @media print { 
+            .controls, button { display: none; } 
+            body { background: white; padding: 10px; }
+            .calendar-container { box-shadow: none; border: 1px solid #000; }
+            .day-cell { min-height: 100px; }
+            .header-card { border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-header">
+        <div class="header-card">
+            <h2>Current Month</h2>
+            <div id="monthDisplay" style="font-size: 1.8em; font-weight: bold; color: #333;"></div>
+        </div>
+        <div class="header-card">
+            <h2>Life Skill</h2>
+            <div id="lifeSkill" class="cat-edit" contenteditable="true" data-storage="m-life-skill" style="font-size: 1.8em; font-weight: bold; color: #d32f2f;"></div>
+        </div>
+    </div>
+
+    <div class="calendar-container">
+        <div class="grid">
+            <div class="day-label">Sun</div>
+            <div class="day-label">Mon</div>
+            <div class="day-label">Tue</div>
+            <div class="day-label">Wed</div>
+            <div class="day-label">Thu</div>
+            <div class="day-label">Fri</div>
+            <div class="day-label">Sat</div>
+        </div>
+        <div class="grid" id="calendarGrid"></div>
+    </div>
+
+    <div class="dashboard">
+        <div class="category-box weapons">
+            <div class="category-title">Weapons</div>
+            <div class="cat-edit" contenteditable="true" data-storage="m-weapons"></div>
+        </div>
+        <div class="category-box leadership">
+            <div class="category-title">Leadership</div>
+            <div class="cat-edit" contenteditable="true" data-storage="m-leadership"></div>
+        </div>
+        <div class="category-box xma">
+            <div class="category-title">XMA</div>
+            <div class="cat-edit" contenteditable="true" data-storage="m-xma"></div>
+        </div>
+        <div class="category-box tournaments">
+            <div class="category-title">Tournaments</div>
+            <div class="cat-edit" contenteditable="true" data-storage="m-tournaments"></div>
+        </div>
+        <div class="category-box graduations">
+            <div class="category-title">Graduations</div>
+            <div class="cat-edit" contenteditable="true" data-storage="m-graduations"></div>
+        </div>
+    </div>
+
+    <div class="notes-footer">
+        <h3 style="margin-top:0; font-size: 1rem; text-transform: uppercase; color: #777;">General Notes</h3>
+        <div id="generalNotes" class="cat-edit" contenteditable="true" data-storage="m-general-notes" style="min-height: 100px;"></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-clear" onclick="clearData()">Clear All Data</button>
+        <button class="btn-print" onclick="window.print()">Print Monthly Plan</button>
+    </div>
+
+<script>
+    const grid = document.getElementById('calendarGrid');
+    const now = new Date();
+    const month = now.getMonth();
+    const year = now.getFullYear();
+
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    document.getElementById('monthDisplay').innerText = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'day-cell empty';
+        grid.appendChild(emptyCell);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dateKey = `m-v1-${year}-${month}-${d}`;
+        const isToday = (d === now.getDate());
+        
+        const dayCell = document.createElement('div');
+        dayCell.className = `day-cell ${isToday ? 'today' : ''}`;
+        dayCell.innerHTML = `
+            <span class="date-number">${d}</span>
+            <div class="cat-edit" contenteditable="true" data-storage="${dateKey}"></div>
+        `;
+        grid.appendChild(dayCell);
+    }
+
+    const allEditableFields = document.querySelectorAll('.cat-edit');
+    allEditableFields.forEach(field => {
+        const storageKey = field.getAttribute('data-storage');
+        field.innerText = localStorage.getItem(storageKey) || '';
+        field.addEventListener('input', () => {
+            localStorage.setItem(storageKey, field.innerText);
+        });
+    });
+
+    function clearData() {
+        if(confirm("Are you sure you want to delete all notes on this page?")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+</script>
+</body>
+</html>
